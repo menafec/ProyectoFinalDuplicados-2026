@@ -71,6 +71,7 @@ jobs:
           export DUPLICADOS_SMOKE_FOLDER="$(node -p 'JSON.parse(require("fs").readFileSync(".evidence/demo-config.json")).input')"
           export DUPLICADOS_SMOKE_OUTPUT="$PWD/.evidence/ui-linux.png"
           export DUPLICADOS_REQUIRE_PACKAGED_ENGINE=1
+          test -x app/build/compose/binaries/main/app/duplicados/lib/app/resources/duplicados-engine
           xvfb-run -a bash ./gradlew --no-daemon :app:runDistributable
           test -f .evidence/ui-linux.png.json
       - uses: actions/upload-artifact@v4

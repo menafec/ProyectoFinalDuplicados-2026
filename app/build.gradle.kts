@@ -54,8 +54,19 @@ compose.desktop {
 // Gradle Sync otherwise stages native resources with mode 0644 on Linux.
 tasks.withType<Sync>().configureEach {
     if (name == "prepareAppResources") {
-        filesMatching("duplicados-engine") {
-            permissions { unix("rwxr-xr-x") }
+        eachFile {
+            if (name == "duplicados-engine") permissions { unix("rwxr-xr-x") }
+        }
+    }
+}
+
+// jpackage can reset permissions while copying resources into the app image.
+tasks.matching { it.name == "createDistributable" }.configureEach {
+    doLast {
+        if (System.getProperty("os.name").startsWith("Linux")) {
+            val engine = layout.buildDirectory.file("compose/binaries/main/app/duplicados/lib/app/resources/duplicados-engine").get().asFile
+            check(engine.isFile) { "No se incluyó el motor Rust en el paquete Linux" }
+            check(engine.setExecutable(true, false) && engine.canExecute()) { "No se pudo marcar el motor Linux como ejecutable" }
         }
     }
 }
