@@ -50,3 +50,12 @@ compose.desktop {
         }
     }
 }
+
+// Gradle Sync otherwise stages native resources with mode 0644 on Linux.
+tasks.withType<Sync>().configureEach {
+    if (name == "prepareAppResources") {
+        filesMatching("duplicados-engine") {
+            permissions { unix("rwxr-xr-x") }
+        }
+    }
+}

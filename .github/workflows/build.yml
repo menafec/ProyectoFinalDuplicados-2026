@@ -48,6 +48,8 @@ jobs:
         run: .\gradlew.bat --no-daemon :app:desktopTest :app:createDistributable
       - name: Kotlin tests and portable package (Linux)
         if: runner.os == 'Linux'
+        env:
+          SKIKO_RENDER_API: SOFTWARE
         run: xvfb-run -a bash ./gradlew --no-daemon :app:desktopTest :app:createDistributable
       - name: Real GUI scan and screenshot (Windows)
         if: runner.os == 'Windows'
@@ -62,6 +64,8 @@ jobs:
           if (-not (Test-Path .evidence/ui-windows.png.json)) { throw 'Falta evidencia de interfaz' }
       - name: Real GUI scan and screenshot (Linux)
         if: runner.os == 'Linux'
+        env:
+          SKIKO_RENDER_API: SOFTWARE
         timeout-minutes: 5
         run: |
           export DUPLICADOS_SMOKE_FOLDER="$(node -p 'JSON.parse(require("fs").readFileSync(".evidence/demo-config.json")).input')"
@@ -81,6 +85,15 @@ jobs:
             demo-data/resultado-*.json
           if-no-files-found: warn
       - uses: actions/upload-artifact@v4
+        if: runner.os == 'Windows'
         with:
           name: Duplicados-${{ runner.os }}
           path: app/build/compose/binaries/main/app/
+      - name: Preserve executable permissions in Linux package
+        if: runner.os == 'Linux'
+        run: tar -czf Duplicados-Linux.tar.gz -C app/build/compose/binaries/main/app duplicados
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'Linux'
+        with:
+          name: Duplicados-Linux
+          path: Duplicados-Linux.tar.gz

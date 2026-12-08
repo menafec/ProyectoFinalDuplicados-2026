@@ -10,3 +10,6 @@ dist/
 demo-data/
 .evidence/
 .authoring/
+/Duplicados-Linux.tar.gz
+/entrega/*.zip
+/entrega/*.tar.gz
