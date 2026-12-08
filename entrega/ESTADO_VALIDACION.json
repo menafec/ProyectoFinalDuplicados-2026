@@ -1,0 +1,51 @@
+{
+  "fecha_revision": "2026-11-30",
+  "estado": "incompleto_por_validacion_funcional_y_video",
+  "criterios": [
+    {
+      "criterio": "Identificación del problema",
+      "estado": "documentado",
+      "peso": 10
+    },
+    {
+      "criterio": "Propuesta de solución",
+      "estado": "documentada",
+      "peso": 20
+    },
+    {
+      "criterio": "Diseño e implementación",
+      "estado": "codigo_preparado_compilacion_pendiente",
+      "peso": 30
+    },
+    {
+      "criterio": "Evaluación de seguridad",
+      "estado": "controles_y_pruebas_preparados_medicion_pendiente",
+      "peso": 15
+    },
+    {
+      "criterio": "Documentación",
+      "estado": "incluida",
+      "peso": 15
+    },
+    {
+      "criterio": "Presentación",
+      "estado": "cinco_diapositivas_y_guion_video_pendiente",
+      "peso": 10
+    }
+  ],
+  "verificaciones_reales": [
+    "Sintaxis PowerShell y JavaScript",
+    "Generador de datos de demostración ejecutado",
+    "Dos documentos exportados con Word y revisados visualmente",
+    "Cinco diapositivas renderizadas y revisadas",
+    "Validación estructural e importación del PPTX"
+  ],
+  "pendientes": [
+    "Instalar Rust y resolver dependencias Maven",
+    "Compilar y ejecutar pruebas Rust y Kotlin",
+    "Ejecutar y revisar el prototipo en Windows y Linux",
+    "Obtener tiempos y memoria reales",
+    "Grabar el video con voz propia y actualizar resultados"
+  ],
+  "nota": "Este registro no acredita una calificación ni sustituye la revisión docente."
+}

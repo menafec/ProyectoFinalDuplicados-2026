@@ -1,0 +1,12 @@
+.tools/
+.gradle/
+**/build/
+**/target/
+app/resources/duplicados-engine*
+app/resources/**/duplicados-engine*
+dist/
+.idea/
+*.log
+demo-data/
+.evidence/
+.authoring/

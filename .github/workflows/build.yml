@@ -1,0 +1,86 @@
+name: Tests and desktop packages
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Rust tests
+        run: cargo test --locked --manifest-path engine/Cargo.toml
+      - name: Build Rust
+        run: cargo build --locked --release --manifest-path engine/Cargo.toml
+      - name: Real engine integration
+        run: node scripts/verificar_motor.mjs
+      - name: Performance experiment
+        run: node scripts/benchmark.mjs
+      - name: Memory experiment (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: .\scripts\medir_memoria.ps1
+      - name: Demo fixture
+        run: node scripts/demo.mjs
+      - name: Copy engine (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force app/resources/windows
+          Copy-Item engine/target/release/duplicados-engine.exe app/resources/windows/
+      - name: Copy engine (Linux)
+        if: runner.os == 'Linux'
+        run: mkdir -p app/resources/linux && cp engine/target/release/duplicados-engine app/resources/linux/
+      - name: Kotlin tests and portable package (Windows)
+        if: runner.os == 'Windows'
+        run: .\gradlew.bat --no-daemon :app:desktopTest :app:createDistributable
+      - name: Kotlin tests and portable package (Linux)
+        if: runner.os == 'Linux'
+        run: xvfb-run -a bash ./gradlew --no-daemon :app:desktopTest :app:createDistributable
+      - name: Real GUI scan and screenshot (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        timeout-minutes: 5
+        run: |
+          $env:DUPLICADOS_SMOKE_FOLDER = (Get-Content .evidence/demo-config.json | ConvertFrom-Json).input
+          $env:DUPLICADOS_SMOKE_OUTPUT = Join-Path $PWD '.evidence/ui-windows.png'
+          $env:DUPLICADOS_REQUIRE_PACKAGED_ENGINE = '1'
+          .\gradlew.bat --no-daemon :app:runDistributable
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (-not (Test-Path .evidence/ui-windows.png.json)) { throw 'Falta evidencia de interfaz' }
+      - name: Real GUI scan and screenshot (Linux)
+        if: runner.os == 'Linux'
+        timeout-minutes: 5
+        run: |
+          export DUPLICADOS_SMOKE_FOLDER="$(node -p 'JSON.parse(require("fs").readFileSync(".evidence/demo-config.json")).input')"
+          export DUPLICADOS_SMOKE_OUTPUT="$PWD/.evidence/ui-linux.png"
+          export DUPLICADOS_REQUIRE_PACKAGED_ENGINE=1
+          xvfb-run -a bash ./gradlew --no-daemon :app:runDistributable
+          test -f .evidence/ui-linux.png.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Evidencias-${{ runner.os }}
+          include-hidden-files: true
+          path: |
+            .evidence/
+            app/build/test-results/
+            app/build/reports/tests/
+            demo-data/resultado-*.json
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Duplicados-${{ runner.os }}
+          path: app/build/compose/binaries/main/app/
