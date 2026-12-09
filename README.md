@@ -8,7 +8,7 @@ Actualización del 8 de diciembre de 2026: el motor Rust y la aplicación Kotlin
 
 La prueba de integración del motor verificó un movimiento real sin eliminar la última copia. El experimento de 72 archivos de 1 MiB obtuvo medianas de 166 ms (una tarea) y 113 ms (cuatro tareas), una aceleración observada de 1.47 veces con caché caliente. La memoria del motor se midió con archivos de 16 y 64 MiB: máximo observado entre 3.85 y 4.48 MiB, sin incluir Kotlin.
 
-Se corrigieron las pruebas locales de Rust GNU omitiendo únicamente sus símbolos de depuración (`[profile.test] debug = 0`). Se usa el proxy que Windows ya tiene configurado para descargar dependencias, sin guardar su dirección en el código. No se modificaron las protecciones de Windows. La validación remota en Linux y el video con voz propia siguen pendientes. La documentación y las diapositivas se están actualizando con estas evidencias.
+Se corrigieron las pruebas locales de Rust GNU omitiendo únicamente sus símbolos de depuración (`[profile.test] debug = 0`). Se usa el proxy que Windows ya tiene configurado para descargar dependencias, sin guardar su dirección en el código. No se modificaron las protecciones de Windows. GitHub Actions aprobó también la compilación, las pruebas y el análisis del paquete real en Linux. La documentación y las cinco diapositivas incluyen los resultados. Falta grabar el video con voz propia.
 
 ## Funciones implementadas en el código
 
@@ -43,6 +43,10 @@ Expand-Archive -LiteralPath .tools/OpenJDK21U-jdk_x64_windows_hotspot_21.0.13_9.
 
 El script verifica el ZIP contra el checksum publicado por Adoptium. Los scripts detectan automáticamente `.tools/jdk-*`. No cambia el registro ni el PATH global.
 
+## Usar los paquetes listos
+
+En `Duplicados-Windows.zip`, extrae toda la carpeta y abre `Duplicados/duplicados.exe`. En Linux, extrae `Duplicados-Linux.tar.gz` con `tar -xzf Duplicados-Linux.tar.gz` y ejecuta `./duplicados/bin/duplicados` desde una sesión gráfica. Ambos incluyen Java y el motor Rust; no requieren compiladores para usarlos. Linux se validó en Ubuntu de GitHub Actions con pantalla virtual y renderizado por software; otras distribuciones pueden requerir sus bibliotecas gráficas. Si tu controlador gráfico no funciona, prueba `SKIKO_RENDER_API=SOFTWARE ./duplicados/bin/duplicados`. Los paquetes se entregan por separado del ZIP de código.
+
 ## Compilar y abrir en Windows
 
 Desde PowerShell en esta carpeta:
@@ -62,7 +66,7 @@ Para producir una carpeta de aplicación que incluye el runtime Java:
 .\Compilar.ps1 -Empaquetar
 ```
 
-Resultado previsto: `app/build/compose/binaries/main/app/duplicados/`. Para un instalador, ejecuta `./gradlew.bat :app:packageExe` o `:app:packageMsi` después de compilar; `jpackage` puede requerir WiX en Windows. No se entrega aquí un instalador ya generado.
+Resultado: `app/build/compose/binaries/main/app/duplicados/`. Para un instalador, ejecuta `./gradlew.bat :app:packageExe` o `:app:packageMsi` después de compilar; `jpackage` puede requerir WiX en Windows. No se entrega aquí un instalador ya generado.
 
 ## Compilar en Linux
 
@@ -122,11 +126,11 @@ cargo test --manifest-path engine/Cargo.toml
 node scripts/benchmark.mjs
 ```
 
-Las pruebas Rust cubren duplicados con otros nombres, archivos del mismo tamaño con diferente contenido, equivalencia entre modos, archivos vacíos y rutas Unicode, entradas inválidas, selección de todas las copias, cambios posteriores al análisis, movimiento con registro, selección ajena al informe y preservación de sesiones existentes. En Linux también verifican que se ignoran enlaces simbólicos. Kotlin comprueba selección, conservación de una copia y cálculos de tamaño.
+Las pruebas Rust cubren duplicados con otros nombres, archivos del mismo tamaño con diferente contenido, equivalencia entre modos, archivos vacíos y rutas Unicode, entradas inválidas, selección de todas las copias, cambios posteriores al análisis, movimiento con registro, selección ajena al informe y preservación de sesiones existentes. En Linux también verifican que se ignoran enlaces simbólicos. Kotlin comprueba selección, conservación de una copia, cálculos de tamaño y dos interacciones de la pantalla. Windows aprobó 15 pruebas Rust y 5 Kotlin; Linux aprobó 16 Rust y 5 Kotlin, incluida la prueba adicional de enlaces simbólicos de Unix.
 
 El benchmark crea 72 archivos de 1 MiB: 12 grupos y 60 copias extra. Hace un calentamiento y tres mediciones por modo alternando 1 y 4 tareas; verifica que los grupos coincidan. Guarda las mediciones reales en un JSON dentro de `demo-data`. Es una prueba con caché caliente; no mide disco frío, consumo de memoria ni garantiza que 4 tareas sean más rápidas. El tiempo medido cubre el análisis del motor, excluyendo el arranque del proceso y el pintado de la interfaz.
 
-La validación visual de la aplicación sigue pendiente y debe incluir abrir la ventana, elegir carpetas, cancelar un análisis, mover solo archivos de prueba y ejecutar el paquete en cada sistema operativo. La documentación y las diapositivas tienen su propia revisión visual; eso no sustituye probar la aplicación.
+Se ejecutaron los paquetes reales en Windows y Linux: abrieron su ventana y recibieron del motor los diez archivos y tres grupos de demostración. Se revisaron sus capturas. Las pruebas automatizadas de Compose verifican selección, conservación de una copia y disponibilidad de cancelar; la integración comprueba movimientos reales. El diálogo nativo de selección debe ensayarse en el equipo donde se grabe la exposición. La documentación y las diapositivas también tienen revisión visual.
 
 ### Evaluación de seguridad y memoria
 
@@ -144,17 +148,17 @@ La primera instrucción ejecuta una prueba real del motor y guarda evidencia por
 
 ### Evidencia en dos plataformas
 
-El workflow de GitHub Actions compila, prueba y empaqueta en Windows y Ubuntu. Ejecuta también la integración del motor, el benchmark y una prueba de la ventana del paquete real con análisis de los diez archivos de demostración. El modo de prueba de la interfaz se activa exclusivamente mediante `DUPLICADOS_SMOKE_FOLDER` y `DUPLICADOS_SMOKE_OUTPUT`; captura la ventana después de recibir diez archivos y tres grupos del motor. Usa `runDistributable` y exige que el motor esté dentro del paquete, evitando recurrir al binario de la carpeta de desarrollo. En Linux usa Xvfb. El workflow no se ha ejecutado ni se ha publicado automáticamente en GitHub.
+El workflow de GitHub Actions compila, prueba y empaqueta en Windows y Ubuntu. Ejecuta también la integración del motor, el benchmark y una prueba de la ventana del paquete real con análisis de los diez archivos de demostración. El modo de prueba de la interfaz se activa exclusivamente mediante `DUPLICADOS_SMOKE_FOLDER` y `DUPLICADOS_SMOKE_OUTPUT`; captura la ventana después de recibir diez archivos y tres grupos del motor. Usa `runDistributable` y exige que el motor esté dentro del paquete, evitando recurrir al binario de la carpeta de desarrollo. En Linux usa Xvfb. La ejecución aprobada está en https://github.com/menafec/ProyectoFinalDuplicados-2026/actions/runs/48191858484. El repositorio es privado: el docente necesitará acceso si se entrega este enlace. El paquete Linux usa TAR.GZ para conservar los permisos ejecutables del motor y del runtime.
 
-Al ejecutarse, cada sistema genera `.evidence/motor-<plataforma>.json`, `ui-<sistema>.png` y `ui-<sistema>.png.json`. Las capturas deben inspeccionarse y las interacciones de botones aún requieren revisión manual. Descarga los artefactos de evidencias y conserva sus nombres dentro de `.evidence/` antes de ejecutar el validador final. Windows y Linux comparten un destino JVM; el proyecto no declara soporte Android/iOS.
+Al ejecutarse, cada sistema genera `.evidence/motor-<plataforma>.json`, `ui-<sistema>.png` y `ui-<sistema>.png.json`. Las capturas se inspeccionaron; hay dos pruebas automatizadas de interacción y conviene ensayar el diálogo nativo antes del video. Descarga los artefactos de evidencias y conserva sus nombres dentro de `.evidence/` antes de ejecutar el validador final. Windows y Linux comparten un destino JVM; el proyecto no declara soporte Android/iOS.
 
 ### Entrega conforme a la rúbrica
 
 - `entrega/Documentacion_proyecto.docx`: problema, propuesta, arquitectura, seguridad y memoria, uso, pruebas, trazabilidad de los seis criterios y preguntas de defensa.
-- `entrega/Presentacion_5_diapositivas.pptx`: cinco diapositivas editables con notas. La diapositiva de resultados refleja los pendientes actuales; debe actualizarse con pruebas reales antes de la exposición final.
+- `entrega/Presentacion_5_diapositivas.pptx`: cinco diapositivas editables con notas. Incluye resultados medidos y notas para la exposición.
 - `entrega/Guion_video.docx`: narración y pautas para grabar con tu voz. Guarda el resultado como `entrega/Video_presentacion.mp4`.
 
-Los documentos y las pruebas preparadas no acreditan por sí solos el cumplimiento al 100 %. Siguen pendientes compilar, ejecutar en ambos sistemas, obtener mediciones y grabar el video. La calificación final corresponde al docente.
+El código está compilado y validado en ambos sistemas, con mediciones reales, documentación y cinco diapositivas. Falta grabar el video con voz propia y ensayar la demostración. La calificación final corresponde al docente.
 
 ## Registro y recuperación manual
 

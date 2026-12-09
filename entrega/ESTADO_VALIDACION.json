@@ -1,51 +1,65 @@
 {
-  "fecha_revision": "2026-11-30",
-  "estado": "incompleto_por_validacion_funcional_y_video",
+  "fecha_revision": "2026-12-08",
+  "estado": "validacion_tecnica_completa_video_pendiente",
   "criterios": [
     {
       "criterio": "Identificación del problema",
-      "estado": "documentado",
-      "peso": 10
+      "peso": 10,
+      "estado": "documentado"
     },
     {
       "criterio": "Propuesta de solución",
-      "estado": "documentada",
-      "peso": 20
+      "peso": 20,
+      "estado": "documentada"
     },
     {
       "criterio": "Diseño e implementación",
-      "estado": "codigo_preparado_compilacion_pendiente",
-      "peso": 30
+      "peso": 30,
+      "estado": "compilado_probado_windows_linux"
     },
     {
       "criterio": "Evaluación de seguridad",
-      "estado": "controles_y_pruebas_preparados_medicion_pendiente",
-      "peso": 15
+      "peso": 15,
+      "estado": "controles_probados_y_memoria_medida"
     },
     {
       "criterio": "Documentación",
-      "estado": "incluida",
-      "peso": 15
+      "peso": 15,
+      "estado": "actualizada"
     },
     {
       "criterio": "Presentación",
-      "estado": "cinco_diapositivas_y_guion_video_pendiente",
-      "peso": 10
+      "peso": 10,
+      "estado": "cinco_diapositivas_y_guion_video_pendiente"
     }
   ],
-  "verificaciones_reales": [
-    "Sintaxis PowerShell y JavaScript",
-    "Generador de datos de demostración ejecutado",
-    "Dos documentos exportados con Word y revisados visualmente",
-    "Cinco diapositivas renderizadas y revisadas",
-    "Validación estructural e importación del PPTX"
-  ],
+  "pruebas": {
+    "windows": {
+      "rust": 15,
+      "kotlin": 5
+    },
+    "linux": {
+      "rust": 16,
+      "kotlin": 5
+    }
+  },
+  "ci": {
+    "url": "https://github.com/menafec/ProyectoFinalDuplicados-2026/actions/runs/48191858484",
+    "codigo_validado": "0ee138a158dc5f9b954da7d613771da94cbecc0c",
+    "resultado": "success"
+  },
+  "mediciones_windows": {
+    "archivos": 72,
+    "tamano_archivo_mib": 1,
+    "repeticiones_por_modo": 3,
+    "mediana_una_tarea_ms": 166,
+    "mediana_cuatro_tareas_ms": 113,
+    "aceleracion_observada": 1.4690265486725664,
+    "maximo_memoria_motor_mib": 4.48046875
+  },
+  "alcance": "Paquetes reales abiertos y analizados en ambos sistemas; pruebas Compose de interacción e integración del movimiento. El selector nativo debe ensayarse en el equipo de presentación. Memoria solo del motor; no es límite duro.",
   "pendientes": [
-    "Instalar Rust y resolver dependencias Maven",
-    "Compilar y ejecutar pruebas Rust y Kotlin",
-    "Ejecutar y revisar el prototipo en Windows y Linux",
-    "Obtener tiempos y memoria reales",
-    "Grabar el video con voz propia y actualizar resultados"
+    "Grabar y revisar el video con voz propia usando el guion y una demostración con datos ficticios"
   ],
-  "nota": "Este registro no acredita una calificación ni sustituye la revisión docente."
+  "nota": "No acredita una calificación ni sustituye la revisión docente."
 }
